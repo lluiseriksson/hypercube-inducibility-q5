@@ -13,7 +13,7 @@ Formalizes in Lean 4.31.0 (0 `sorry`, 0 `admit`, 0 `native_decide`, standard axi
 - Exact rational comparisons for all four headline bounds:
   1. `W_5`: exact zero-epsilon solution `1/3 < 8334958/25000000` (100% of remaining gap closed).
   2. `Z_2 = λ(2, 1)`: `8463581/12500000 < 21/31 < 19/28 < 68/100 < 24/35` (> 45.29% of gap closed).
-  3. `W_3 = λ(3, 1)`: `29233361/50000000 < 59/100 < 3/5 < 61004261/100000000` (> 23.06% of gap closed).
+  3. `W_3 = λ(3, 1)`: `29233361/50000000 < 59/100 < 3/5 < 61004261/100000000` (> 23.05% of gap closed; exact 23.0596%).
   4. `W_4`: `6056767/20000000 < 303/1000 < 304/1000 < 32/105` (> 22.71% of gap closed).
 - Monotonicity of the explicit finite-`n` diagonal error function
   `err(K02, K12, K23, K34, n) = ((4*n - 6) / ((n - 2)*(n - 3))) * K02 + K12/(n - 2) + K23/(n - 3) + K34/(n - 4)`

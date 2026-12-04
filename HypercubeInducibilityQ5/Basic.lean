@@ -20,9 +20,10 @@ Formalizes in Lean 4.31.0 (0 `sorry`, 0 `admit`, 0 `native_decide`, standard axi
    congruence matrices `Q = Pᵀ (L D Lᵀ) P` with `D_k > 0` are PSD and satisfy
    `|Q[i, j]| ≤ max_r Q[r, r]` (directly backing the zero-epsilon `W_5 = 1/3` certificate).
 3. `avg_le_of_pointwise`: finite-average upper bound from pointwise upper bound.
-4. `offdiag_one_step_lower` & `offdiag_psd_one_step_lower`: exact finite-`n` one-step
-   flag-algebra off-diagonal lower bound for ANY symmetric PSD matrix (including stabilizer-
-   averaged zero-padded `Q_3 → Q_4` matrices `Q̄_t^(3)` and exact `LDLᵀ` blocks).
+4. `avg_psd` & `offdiag_psd_one_step_lower`: PSD preservation under finite averaging and
+   the exact finite-`n` one-step flag-algebra off-diagonal lower bound for ANY symmetric
+   PSD matrix (including stabilizer-averaged zero-padded `Q_3 → Q_4` matrices `Q̄_t^(3)`
+   and exact `LDLᵀ` blocks).
 5. `opposite_pair_vertex_sum` & `pairwise_envelope_reduction_q5`: exact `Q_5` Case-2
    vertex-count-coupled two-tier opposite-pair decomposition algebra.
 6. `supertwisted_w5_density_eq` & `supertwisted_w5_density_le_one_third`: exact asymptotic

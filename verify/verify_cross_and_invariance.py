@@ -23,8 +23,12 @@ def ast_audit_file(path):
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and type(node.value).__name__ == "float":
             bad.append(f"float constant {node.value} at line {node.lineno}")
+        elif isinstance(node, ast.Div):
+            bad.append(f"true-division operator '/' at line {node.lineno}")
         elif isinstance(node, ast.Name) and node.id == "float":
             bad.append(f"float builtin at line {node.lineno}")
+        elif isinstance(node, ast.Attribute) and node.attr == "time":
+            bad.append(f"float-returning time.time() at line {node.lineno}")
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name in ("numpy", "scipy", "cvxpy", "mpmath", "sympy"):
@@ -250,7 +254,7 @@ def eval_psi_q5(geo, B4_ex, S_flag, q3_tids, Q3bar_mats, m5):
 
 
 def verify_q6_identity_and_sampling(geo, cert_path):
-    t0 = time.time()
+    t0 = time.monotonic_ns()
     name, bound, q4_specs, Q4_mats, B4_ex, S_flag, S_enum, q3_tids, Q3bar_mats, uF_ex = load_cert_matrices(geo, cert_path)
     q4_canon = geo["q4_canon"]
     q3_reps = geo["q3_reps"]
@@ -424,21 +428,21 @@ def verify_q6_identity_and_sampling(geo, cert_path):
         assert psi_val <= inter_ub <= bound, f"{name} Case-2 intermediate bound FAILED: {psi_val} <= {inter_ub} <= {bound}"
         c2_checked += 1
 
-    print(f"[PASS] {name}: exact Q_6 identity ({vzf.frac_to_dec(lhs_psi, 8)}), all 4 finite-n bounds, 20/20 Aut(Q_5) invariance, & 200/200 Case-2 intermediate bounds ({time.time()-t0:.2f}s)!")
+    print(f"[PASS] {name}: exact Q_6 identity ({vzf.frac_to_dec(lhs_psi, 8)}), all 4 finite-n bounds, 20/20 Aut(Q_5) invariance, & 200/200 Case-2 intermediate bounds ({vzf.fmt_elapsed_ns(time.monotonic_ns() - t0)})!")
 
 
 def main():
-    t0 = time.time()
+    t0 = time.monotonic_ns()
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ast_audit_file(os.path.join(base, "verify", "verify_zero_float.py"))
     ast_audit_file(os.path.abspath(__file__))
-    print("[PASS] Dual AST zero-float audit: 0 violations across BOTH verifier scripts.")
+    print("[PASS] Dual AST zero-float audit: 0 violations across BOTH verifier scripts (no float, no '/', no time.time).")
     verify_burnside_orbits()
     geo = vzf.build_shared_geometry()
     verify_supertwisted_family(geo)
     for fname in ("cert_w5_exact_1_3.json", "cert_z2_q5.json", "cert_w3_q5.json", "cert_w4_q5.json"):
         verify_q6_identity_and_sampling(geo, os.path.join(base, "certs", fname))
-    print(f"\nALL INDEPENDENT CROSS-CHECKS & INVARIANCE AUDITS PASSED ({time.time()-t0:.2f}s total)!")
+    print(f"\nALL INDEPENDENT CROSS-CHECKS & INVARIANCE AUDITS PASSED ({vzf.fmt_elapsed_ns(time.monotonic_ns() - t0)} total)!")
 
 
 if __name__ == "__main__":

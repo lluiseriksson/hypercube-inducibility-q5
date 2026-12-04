@@ -25,8 +25,12 @@ def ast_audit_self(path):
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and type(node.value).__name__ == "float":
             bad.append(f"float constant {node.value} at line {node.lineno}")
+        elif isinstance(node, ast.Div):
+            bad.append(f"true-division operator '/' at line {node.lineno}")
         elif isinstance(node, ast.Name) and node.id == "float":
             bad.append(f"float builtin at line {node.lineno}")
+        elif isinstance(node, ast.Attribute) and node.attr == "time":
+            bad.append(f"float-returning time.time() at line {node.lineno}")
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name in ("numpy", "scipy", "cvxpy", "mpmath", "sympy"):
@@ -36,6 +40,11 @@ def ast_audit_self(path):
                 bad.append(f"forbidden import {node.module} at line {node.lineno}")
     if bad:
         raise AssertionError("AST zero-float audit FAILED:\n  " + "\n  ".join(bad))
+
+
+def fmt_elapsed_ns(ns):
+    ms = ns // 1_000_000
+    return f"{ms // 1000}.{ms % 1000:03d}s"
 
 
 def parse_frac(s):
@@ -97,11 +106,12 @@ def exact_ldlt_strict(M):
             raise AssertionError(f"LDL^T pivot {j} not strictly positive: {s}")
         D[j] = s
         L[j][j] = Fraction(1)
+        inv_dj = Fraction(D[j].denominator, D[j].numerator)
         for i in range(j + 1, n):
             v = M[i][j]
             for k in range(j):
                 v -= L[i][k] * L[j][k] * D[k]
-            L[i][j] = v / D[j]
+            L[i][j] = v * inv_dj
     return min(D)
 
 
@@ -436,8 +446,7 @@ def verify_case1_and_case2(geo, target_name, S_flag, S_enum, B4_ex, q3_tids, Q3b
     n_bad_ext = 0
     target_i = None
     if exact_target is not None:
-        assert (denom_c1 * exact_target.numerator) % exact_target.denominator == 0 or True
-        # Multiply everything by exact_target.denominator for exact equality comparison!
+        # Scale all integer sums by exact_target.denominator for exact integer equality comparison
         td = exact_target.denominator
         B4_i = [x * td for x in B4_i]
         Q3_i = [[[x * td for x in row] for row in Qb] for Qb in Q3_i]
@@ -551,7 +560,7 @@ def enumerate_supertwisted_q5_pairs(geo):
 
 
 def verify_w5_exact(geo, cert_path):
-    t0 = time.time()
+    t0 = time.monotonic_ns()
     raw = open(cert_path, "rb").read()
     sha = hashlib.sha256(raw).hexdigest()
     cert = json.loads(raw.decode("utf-8"))
@@ -650,7 +659,7 @@ def verify_w5_exact(geo, cert_path):
     mu02, mu12, mu23, mu34 = compute_finite_n_constants(q4_specs, Q4_mats, q3_tids, Q3bar_mats, q3_stabs)
     gap_c1 = Fraction(1, 3) - res["max_nonext"]
     gap_c2 = Fraction(1, 3) - res["max_case2"]
-    print(f"[PASS] W_5 EXACT ZERO-EPSILON PROOF: lambda(W_5, 3) = 1/3  ({time.time()-t0:.2f}s)")
+    print(f"[PASS] W_5 EXACT ZERO-EPSILON PROOF: lambda(W_5, 3) = 1/3  ({fmt_elapsed_ns(time.monotonic_ns() - t0)})")
     print(f"       Cert SHA-256 = {sha} ({len(raw)} bytes)")
     print(f"       Exact LDL^T strictly PD: {n_pd4} Q4 + {n_pd3} Q3 = {n_pd4+n_pd3}/27 blocks (min D4={frac_to_dec(min_d4, 6)}, min D3={frac_to_dec(min_d3, 6)})")
     print(f"       Case-1: {res['n_c1']} reps -> 66/66 super-twisted == 1/3 EXACTLY; {res['n_c1']-66}/{res['n_c1']-66} non-ext <= {frac_to_dec(res['max_nonext'], 10)} (gap={frac_to_dec(gap_c1, 8)})")
@@ -660,7 +669,7 @@ def verify_w5_exact(geo, cert_path):
 
 
 def verify_int_gram_cert(geo, cert_path):
-    t0 = time.time()
+    t0 = time.monotonic_ns()
     raw = open(cert_path, "rb").read()
     sha = hashlib.sha256(raw).hexdigest()
     cert = json.loads(raw.decode("utf-8"))
@@ -732,7 +741,7 @@ def verify_int_gram_cert(geo, cert_path):
     assert exact_max <= bound, f"{name}: certified max {exact_max} > headline {bound}!"
 
     mu02, mu12, mu23, mu34 = compute_finite_n_constants(q4_specs, Q4_mats, q3_tids, Q3bar_mats, q3_stabs)
-    print(f"[PASS] {name} CERTIFIED RECORD: <= {bound.numerator}/{bound.denominator} = {frac_to_dec(bound, 10)}  ({time.time()-t0:.2f}s)")
+    print(f"[PASS] {name} CERTIFIED RECORD: <= {bound.numerator}/{bound.denominator} = {frac_to_dec(bound, 10)}  ({fmt_elapsed_ns(time.monotonic_ns() - t0)})")
     print(f"       Cert SHA-256 = {sha} ({len(raw)} bytes)")
     print(f"       Case-1: {res['n_c1']} reps -> max = {frac_to_dec(res['max_c1'], 10)}")
     print(f"       Case-2: {res['n_c2_tuples']} tuples -> max = {frac_to_dec(res['max_case2'], 10)}")
@@ -741,17 +750,17 @@ def verify_int_gram_cert(geo, cert_path):
 
 
 def main():
-    t_all = time.time()
+    t_all = time.monotonic_ns()
     ast_audit_self(os.path.abspath(__file__))
-    print("[PASS] AST zero-float & pure-stdlib self-audit: 0 violations.")
+    print("[PASS] AST zero-float & pure-stdlib self-audit: 0 violations (no float, no '/', no time.time).")
     geo = build_shared_geometry()
-    print(f"[PASS] Shared Q3 (22 orbits) & Q4 (402 orbits) exact geometry built in {time.time()-t_all:.2f}s.")
+    print(f"[PASS] Shared Q3 (22 orbits) & Q4 (402 orbits) exact geometry built in {fmt_elapsed_ns(time.monotonic_ns() - t_all)}.")
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     certs_dir = os.path.join(base, "certs")
     verify_w5_exact(geo, os.path.join(certs_dir, "cert_w5_exact_1_3.json"))
     for fname in ("cert_z2_q5.json", "cert_w3_q5.json", "cert_w4_q5.json"):
         verify_int_gram_cert(geo, os.path.join(certs_dir, fname))
-    print(f"\nALL FOUR CERTIFICATES 100% VERIFIED IN ZERO-FLOAT EXACT ARITHMETIC ({time.time()-t_all:.2f}s total)!")
+    print(f"\nALL FOUR CERTIFICATES 100% VERIFIED IN ZERO-FLOAT EXACT ARITHMETIC ({fmt_elapsed_ns(time.monotonic_ns() - t_all)} total)!")
 
 
 if __name__ == "__main__":
