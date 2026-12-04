@@ -25,9 +25,12 @@ import HypercubeInducibilityQ5
 #print axioms HypercubeInducibilityQ5.ubZ2_lt_24_35
 #print axioms HypercubeInducibilityQ5.ubZ2_sharp_24_35
 #print axioms HypercubeInducibilityQ5.ubZ2_lt_68_100
+#print axioms HypercubeInducibilityQ5.ubZ2_sharp_68_100
 #print axioms HypercubeInducibilityQ5.ubZ2_lt_21_31
+#print axioms HypercubeInducibilityQ5.ubZ2_sharp_21_31
 #print axioms HypercubeInducibilityQ5.ubW3_lt_prior
 #print axioms HypercubeInducibilityQ5.ubW3_sharp_prior
 #print axioms HypercubeInducibilityQ5.ubW3_lt_3_5
+#print axioms HypercubeInducibilityQ5.ubW3_sharp_3_5
 #print axioms HypercubeInducibilityQ5.ubW4_lt_32_105
 #print axioms HypercubeInducibilityQ5.ubW4_sharp_32_105

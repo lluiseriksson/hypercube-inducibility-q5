@@ -248,46 +248,20 @@ def build_shared_geometry():
 
 
 def compute_finite_n_constants(q4_specs, Q4_mats, q3_tids, Q3bar_mats, q3_stabs):
-    """Exact diagonal upper-bound constants (K02, K12, K23, K34) for the finite-n error term:
-       E_02(n) <= K02 / (n - 2),  E_12(n) <= K12 / (n - 2),
-       E_23(n) <= K23 / (n - 3),  E_34(n) <= K34 / (n - 4),
-    valid for ALL n >= 5!
-    Formula:
-      For root Q_s and flag Q_m (m-s = 1):
-        E_{s,m}(n) = (1 / (n - s - 1)) * E_{root tau_s} [ sum_{F} Q_{tau_s}[F, F] * p_F(tau_s) ]
-                   <= (1 / (n - s - 1)) * max_{t, f} Q_t[f, f]  (scaled by root multiplicity factor 1, since sum_t 1_{root=t} <= 1)!
-      For root Q_0 and flag Q_2 (m-s = 2, i.e., 2-step off-diagonal correction):
-        Pr[A cap B != {v0} | A, B uniform 2-subcubes at v0] = 1 - C(n-2,2)/C(n,2) = (4n - 6) / (n(n-1)) <= 4 / (n - 1).
-        Wait: exact identity on Q_n (n >= 5):
-        For (0, 2): off-diag pairs have |A cap B| = 0 coords shared out of n: C(n,2)*C(n-2,2) / (C(n,2)^2) = (n-2)(n-3)/(n(n-1)),
-        so overlap fraction is 1 - (n-2)(n-3)/(n(n-1)) = (4n - 6) / (n(n-1)) <= 4 / (n - 1) <= 4 / (n - 2),
-        and exact diagonal-overlap bound is ((4n - 6) / (n(n-1))) * max_{t in {0,1}, f} Q_t^{(0,2)}[f, f]
-        wait: in Q_n, normalizing by P(n, 4) vs C(n,2)^2:
-        Specifically, let mu_{s,m}(Q) = max_{t in family (s,m)} max_{f} Q_t[f, f] (since for each ordered root embedding,
-        at most ONE root type t matches, and sum_f p_f = 1!).
-        Then:
-          Family (0, 2):  (4n - 6) / ((n - 2)(n - 3)) * mu_{0,2}   (Wait! Check ratio: (C(n,2)^2 / (C(n,2) C(n-2,2))) - 1 = (4n - 6) / ((n-2)(n-3))!)
-          Family (1, 2):  (1 / (n - 2)) * mu_{1,2}                 (Ratio: (n-1)/(n-2) - 1 = 1 / (n - 2)!)
-          Family (2, 3):  (1 / (n - 3)) * mu_{2,3}                 (Ratio: (n-2)/(n-3) - 1 = 1 / (n - 3)!)
-          Family (3, 4):  (1 / (n - 4)) * mu_{3,4}                 (Ratio: (n-3)/(n-4) - 1 = 1 / (n - 4)!)
-    WAIT: Let's ALSO remember the exact normalization factor of our Q4 blocks (1/384) and Q3 blocks (1/40)!
-    In Q_4: there are 384 ordered (v0, sc, Ac, Bc) tuples for EVERY (s, m) in {(0,2), (1,2), (2,3)}!
-    - For (0,2): for fixed v0 (16 choices), there are 4*3 = 12 ordered Ac and 2*1 = 2 ordered Bc -> 16 * 12 * 2 = 384!
-      So in Q_n, dividing by 2^n * P(n, 4) gives EXACTLY:
-        E_{v0} [ (1 / (n(n-1)(n-2)(n-3))) * sum_{Ac != Bc disjoint} Q[f(Ac), f(Bc)] ]
-      While (sum_{Ac} Q[f(Ac), f(Ac)]) / (n(n-1))^2 >= 0 has exact ratio:
-        [ (n(n-1))^2 - n(n-1)(n-2)(n-3) ] / (n(n-1)(n-2)(n-3)) = (4n - 6) / ((n - 2)(n - 3))!
-    - For (1,2): fixed v0 (16), sc (4), Ac (3), Bc (2) -> 16*4*3*2 = 384!
-      In Q_n: fixed (v0, sc), Ac has (n-1) choices, Bc != Ac has (n-2) choices -> ratio = 1 / (n - 2)!
-    - For (2,3): fixed v0 (16), sc (4*3=12), Ac (2), Bc (1) -> 16*12*2*1 = 384!
-      In Q_n: fixed (v0, sc), Ac has (n-2) choices, Bc != Ac has (n-3) choices -> ratio = 1 / (n - 3)!
-    - For (3,4): in Q_5, there are 40 unordered pairs {A, B} = 80 ordered (C, A, B) triples (Wait: 40 ordered (Q_3, {A, B}) pairs!
-      Check: C(5, 3) = 10 choices of 3-coord set, 2^2 = 4 positions of the Q_3 -> 40 Q_3's in Q_5, EACH having 1 pair {A, B} of remaining coords!
-      Wait: in our Psi(G_5), each of the 40 Q_3's contributes (1/40) * Qbar[ia, ib]!).
-      In Q_n: there are C(n, 3) * 2^{n-3} Q_3-subcubes; each Q_3 has (n-3) extensions A and (n-4) disjoint extensions B != A!
-      Averaging over all Q_5-subcubes averages over all C(n, 3) * 2^{n-3} Q_3's and all unordered pairs {A, B} (each weighted equally)!
-      So E_{Q_5}[ (1/40) sum_{40} Qbar[ia, ib] ] = E_{Q_3}[ (1 / ((n-3)(n-4))) sum_{A != B} Qbar[f(A), f(B)] ]!
-      Its diagonal correction is EXACTLY (1 / (n - 4)) * E_{Q_3}[ (1/(n-3)) sum_A Qbar[f(A), f(A)] ] <= (1 / (n - 4)) * mu_{3,4}!!
+    """Exact diagonal upper-bound constants (mu_{0,2}, mu_{1,2}, mu_{2,3}, mu_{3,4}) for the
+    finite-n flag-algebra diagonal error envelope valid for every n >= 5:
+      E(n) = ((4n - 6) / ((n - 2)(n - 3))) * mu_{0,2}
+           + (1 / (n - 2)) * mu_{1,2}
+           + (1 / (n - 3)) * mu_{2,3}
+           + (1 / (n - 4)) * mu_{3,4}.
+
+    For each family (s, m) in {(0, 2), (1, 2), (2, 3), (3, 4)}, mu_{s, m} is the maximum
+    diagonal entry max_{t in family (s, m)} max_f Q_t[f, f] (using Qbar_t^{(3)} for (3, 4)).
+    Under uniform averaging over Q_n (n >= 5), the ratio of overlapping to disjoint flag pairs is:
+      - Family (0, 2): [n(n-1) / ((n-2)(n-3))] - 1 = (4n - 6) / ((n - 2)(n - 3));
+      - Family (1, 2): [(n - 1) / (n - 2)] - 1 = 1 / (n - 2);
+      - Family (2, 3): [(n - 2) / (n - 3)] - 1 = 1 / (n - 3);
+      - Family (3, 4): [(n - 3) / (n - 4)] - 1 = 1 / (n - 4).
     """
     mu02 = Fraction(0)
     mu12 = Fraction(0)
@@ -327,6 +301,9 @@ def verify_case1_and_case2(geo, target_name, S_flag, S_enum, B4_ex, q3_tids, Q3b
     cross_facets = geo["cross_facets"]
     q3_splits = geo["q3_splits"]
 
+    assert all(isinstance(c, int) and 0 <= c < N4 for c in S_flag), "Out-of-range cid in S_flag"
+    assert all(isinstance(c, int) and 0 <= c < N4 for c in S_enum), "Out-of-range cid in S_enum"
+    assert all(isinstance(t, int) and 0 <= t < 22 for t in q3_tids), "Out-of-range tid in q3_tids"
     sf_set, se_set = set(S_flag), set(S_enum)
     assert sf_set.issubset(se_set), "S_flag must be a subset of S_enum"
     assert len(S_flag) == len(sf_set) and len(S_enum) == len(se_set), "Duplicate IDs in S_flag/S_enum"

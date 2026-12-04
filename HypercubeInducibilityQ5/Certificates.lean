@@ -149,12 +149,18 @@ theorem ubZ2_lt_68_100 (n : ℕ) (hn : 5887 ≤ n) : ubZ2 n < 68 / 100 := by
   have hbase : ubZ2 5887 < 68 / 100 := by unfold ubZ2 boundZ2 finiteNError; norm_num
   unfold ubZ2 at hbase ⊢; linarith
 
+theorem ubZ2_sharp_68_100 : (68 / 100 : ℚ) ≤ ubZ2 5886 := by
+  unfold ubZ2 boundZ2 finiteNError; norm_num
+
 theorem ubZ2_lt_21_31 (n : ℕ) (hn : 51496 ≤ n) : ubZ2 n < 21 / 31 := by
   have hmono := finiteNError_antitone (K02 := 18547 / 10000) (K12 := 1 / 10000)
     (K23 := 42931 / 5000) (K34 := 5677 / 5000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (n0 := 51496) (by omega) hn
   have hbase : ubZ2 51496 < 21 / 31 := by unfold ubZ2 boundZ2 finiteNError; norm_num
   unfold ubZ2 at hbase ⊢; linarith
+
+theorem ubZ2_sharp_21_31 : (21 / 31 : ℚ) ≤ ubZ2 51495 := by
+  unfold ubZ2 boundZ2 finiteNError; norm_num
 
 theorem ubW3_lt_prior (n : ℕ) (hn : 984 ≤ n) : ubW3 n < 61004261 / 100000000 := by
   have hmono := finiteNError_antitone (K02 := 17939 / 10000) (K12 := 1 / 10000)
@@ -172,6 +178,9 @@ theorem ubW3_lt_3_5 (n : ℕ) (hn : 1626 ≤ n) : ubW3 n < 3 / 5 := by
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (n0 := 1626) (by omega) hn
   have hbase : ubW3 1626 < 3 / 5 := by unfold ubW3 boundW3 finiteNError; norm_num
   unfold ubW3 at hbase ⊢; linarith
+
+theorem ubW3_sharp_3_5 : (3 / 5 : ℚ) ≤ ubW3 1625 := by
+  unfold ubW3 boundW3 finiteNError; norm_num
 
 theorem ubW4_lt_32_105 (n : ℕ) (hn : 9941 ≤ n) : ubW4 n < 32 / 105 := by
   have hmono := finiteNError_antitone (K02 := 4969 / 5000) (K12 := 1 / 10000)

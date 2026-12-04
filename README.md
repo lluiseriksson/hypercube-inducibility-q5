@@ -28,7 +28,7 @@ python3 verify/verify_zero_float.py
 python3 verify/verify_cross_and_invariance.py
 ```
 
-And Lean 4.31.0 formalization (`31` theorems, `0 sorry`, `0 admit`, `0 native_decide`, standard axioms only):
+And Lean 4.31.0 formalization (`34` theorems, `0 sorry`, `0 admit`, `0 native_decide`, standard axioms only):
 
 ```bash
 lake exe cache get
