@@ -132,26 +132,26 @@ theorem ldlt_congruence_abs_entry_le_diag_max {d nf : ℕ} (P : Fin d → Fin nf
     (hdiag : ∀ i : Fin nf, ldltCongEntry P L D i i ≤ K) (i j : Fin nf) :
     |ldltCongEntry P L D i j| ≤ K := by
   let B : Fin d → Fin nf → ℚ := fun k i => ∑ a : Fin d, L a k * P a i
+  have hdef : ∀ x y : Fin nf, ldltCongEntry P L D x y = ∑ k : Fin d, D k * B k x * B k y :=
+    fun _ _ => rfl
   have hi : ∑ k : Fin d, D k * B k i * B k i ≤ K := hdiag i
   have hj : ∑ k : Fin d, D k * B k j * B k j ≤ K := hdiag j
-  have hpos : 2 * ldltCongEntry P L D i j ≤
+  have hpos : 2 * (∑ k : Fin d, D k * B k i * B k j) ≤
       (∑ k : Fin d, D k * B k i * B k i) + (∑ k : Fin d, D k * B k j * B k j) := by
-    simp only [ldltCongEntry, B, Finset.mul_sum, ← Finset.sum_add_distrib]
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun k _ => ?_
-    have hk := hD k
-    have hsq : 0 ≤ D k * (B k i - B k j) ^ 2 := mul_nonneg hk (sq_nonneg _)
+    have hsq : 0 ≤ D k * (B k i - B k j) ^ 2 := mul_nonneg (hD k) (sq_nonneg _)
     nlinarith
   have hneg : -((∑ k : Fin d, D k * B k i * B k i) + (∑ k : Fin d, D k * B k j * B k j)) ≤
-      2 * ldltCongEntry P L D i j := by
+      2 * (∑ k : Fin d, D k * B k i * B k j) := by
     have h0 : 0 ≤ (∑ k : Fin d, D k * B k i * B k i) + (∑ k : Fin d, D k * B k j * B k j)
-        + 2 * ldltCongEntry P L D i j := by
-      simp only [ldltCongEntry, B, Finset.mul_sum, ← Finset.sum_add_distrib]
+        + 2 * (∑ k : Fin d, D k * B k i * B k j) := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_nonneg fun k _ => ?_
-      have hk := hD k
-      have hsq : 0 ≤ D k * (B k i + B k j) ^ 2 := mul_nonneg hk (sq_nonneg _)
+      have hsq : 0 ≤ D k * (B k i + B k j) ^ 2 := mul_nonneg (hD k) (sq_nonneg _)
       nlinarith
     linarith
-  rw [abs_le]
+  rw [hdef, abs_le]
   constructor <;> linarith
 
 /-- General PSD preservation under finite averaging (e.g. stabilizer averaging over `Stab(τ_t)`):
@@ -357,7 +357,9 @@ theorem pairwise_envelope_reduction_q5 {mf : ℕ} (u : Fin mf → ℚ) :
             + (∑ i : Fin mf, ∑ j : Fin mf, if i ≠ j then u j / 80 else 0) := by
       simp_rw [← Finset.sum_add_distrib]
       apply sum_congr rfl; intro i _; apply sum_congr rfl; intro j _
-      by_cases h : i ≠ j <;> simp [h] <;> ring
+      by_cases h : i ≠ j
+      · simp [h]; ring
+      · simp [h]
     have hpart :
         (∑ i : Fin mf, ∑ j : Fin mf, if i ≠ j then u i / 80 else 0)
           = ∑ i : Fin mf, (((mf : ℚ) - 1) * (u i / 80)) := by
