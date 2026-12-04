@@ -1,0 +1,33 @@
+import HypercubeInducibilityQ5
+
+#print axioms HypercubeInducibilityQ5.gram_psd
+#print axioms HypercubeInducibilityQ5.gram_abs_entry_le_diag_max
+#print axioms HypercubeInducibilityQ5.ldlt_congruence_psd
+#print axioms HypercubeInducibilityQ5.ldlt_congruence_abs_entry_le_diag_max
+#print axioms HypercubeInducibilityQ5.avg_psd
+#print axioms HypercubeInducibilityQ5.avg_le_of_pointwise
+#print axioms HypercubeInducibilityQ5.offdiag_psd_one_step_lower
+#print axioms HypercubeInducibilityQ5.opposite_pair_vertex_sum
+#print axioms HypercubeInducibilityQ5.pairwise_envelope_reduction_q5
+#print axioms HypercubeInducibilityQ5.supertwisted_w5_density_eq
+#print axioms HypercubeInducibilityQ5.supertwisted_w5_density_le_one_third
+#print axioms HypercubeInducibilityQ5.supertwisted_w5_density_eq_one_third_iff
+#print axioms HypercubeInducibilityQ5.finiteNError_antitone
+#print axioms HypercubeInducibilityQ5.w5_beats_prior
+#print axioms HypercubeInducibilityQ5.z2_beats_milestones
+#print axioms HypercubeInducibilityQ5.z2_gap_closed_gt_45pct
+#print axioms HypercubeInducibilityQ5.w3_beats_milestones
+#print axioms HypercubeInducibilityQ5.w3_gap_closed_gt_23pct
+#print axioms HypercubeInducibilityQ5.w4_beats_milestones
+#print axioms HypercubeInducibilityQ5.w4_gap_closed_gt_22pct
+#print axioms HypercubeInducibilityQ5.ubW5_lt_prior
+#print axioms HypercubeInducibilityQ5.ubW5_sharp_prior
+#print axioms HypercubeInducibilityQ5.ubZ2_lt_24_35
+#print axioms HypercubeInducibilityQ5.ubZ2_sharp_24_35
+#print axioms HypercubeInducibilityQ5.ubZ2_lt_68_100
+#print axioms HypercubeInducibilityQ5.ubZ2_lt_21_31
+#print axioms HypercubeInducibilityQ5.ubW3_lt_prior
+#print axioms HypercubeInducibilityQ5.ubW3_sharp_prior
+#print axioms HypercubeInducibilityQ5.ubW3_lt_3_5
+#print axioms HypercubeInducibilityQ5.ubW4_lt_32_105
+#print axioms HypercubeInducibilityQ5.ubW4_sharp_32_105
