@@ -103,6 +103,8 @@ theorem ldlt_congruence_psd {d nf : ℕ} (P : Fin d → Fin nf → ℚ) (L : Fin
     (D : Fin d → ℚ) (hD : ∀ k : Fin d, 0 ≤ D k) (x : Fin nf → ℚ) :
     0 ≤ ∑ i : Fin nf, ∑ j : Fin nf, x i * ldltCongEntry P L D i j * x j := by
   let B : Fin d → Fin nf → ℚ := fun k i => ∑ a : Fin d, L a k * P a i
+  have hdef : ∀ i j : Fin nf, ldltCongEntry P L D i j = ∑ k : Fin d, D k * B k i * B k j :=
+    fun _ _ => rfl
   have hrew :
       (∑ i : Fin nf, ∑ j : Fin nf, x i * ldltCongEntry P L D i j * x j)
         = ∑ k : Fin d, D k * (∑ i : Fin nf, B k i * x i) ^ 2 := by
@@ -110,7 +112,7 @@ theorem ldlt_congruence_psd {d nf : ℕ} (P : Fin d → Fin nf → ℚ) (L : Fin
         x i * ldltCongEntry P L D i j * x j
           = ∑ k : Fin d, D k * ((B k i * x i) * (B k j * x j)) := by
       intro i j
-      simp only [ldltCongEntry, B, mul_sum, sum_mul]
+      rw [hdef, mul_sum, sum_mul]
       apply sum_congr rfl; intro k _; ring
     simp_rw [h1]
     calc
