@@ -1,0 +1,507 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Exact Resolution of lambda(W_5, 3) = 1/3 and Certified Full-Q5 Bounds for All Four Remaining Open Q2/Q3 Hypercube Inducibility and Statistics Problems},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{\textbf{Exact Resolution of \texorpdfstring{$\lambda(W_5, 3) = \frac{1}{3}$}{lambda(W5, 3) = 1/3}, Exponential Extremal Non-Uniqueness, and Certified Full-\texorpdfstring{$Q_5$}{Q5} Bounds for All Four Remaining Open \texorpdfstring{$Q_2/Q_3$}{Q2/Q3} Hypercube Inducibility and Statistics Problems}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a subset $S \subseteq V(Q_n)$ of the $n$-dimensional hypercube and a vertex configuration $H \subseteq V(Q_d)$, let $\Lambda(n, H, S)$ be the fraction of $d$-subcubes $C \subseteq Q_n$ for which $(C, C \cap S) \cong (Q_d, H)$, and let $\lambda(H, d) := \lim_{n \to \infty} \max_S \Lambda(n, H, S)$ denote the hypercube inducibility constant. Up to $\Aut(Q_d)$ and complementation, there are $4$ nontrivial configurations in $Q_2$ and $14$ in $Q_3$. Following Goldwasser--Hansen (\emph{J.\ Graph Theory} 105, 2024) and Bodn\'ar--Pikhurko (\texttt{arXiv:2503.03408}, 2025), $14$ of these $18$ constants were determined exactly using $Q_4$-level flag algebras, leaving exactly four open problems: the $3$-vertex path $W_5 = \{000,001,010\} \subseteq Q_3$, the single vertex $Z_2 = \{(0,0)\} \subseteq Q_2$ (equivalently the $d=2$ hypercube statistics constant $\lambda(2,1)$ of Alon--Axenovich--Goldwasser), the single vertex $W_3 = \{000\} \subseteq Q_3$ ($=\lambda(3,1)$), and the single edge $W_4 = \{000,001\} \subseteq Q_3$.
+
+We establish a certified full-$Q_5$ flag-algebra framework using a vertex-count-coupled two-tier opposite-pair Case-2 reduction that resolves $W_5$ exactly with zero epsilon and substantially improves the certified upper bounds on all three remaining open cases:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Exact zero-epsilon resolution of $W_5$:} $\lambda(W_5, 3) = \frac{1}{3}$, closing $100\%$ of the gap from the prior $Q_4$ bound $0.33339832$. We discover that $W_5$ admits a $2^{\Theta(n^2)}$ \emph{super-twisted} family of non-isomorphic asymptotically extremal subsets obtained by independently choosing a bitmask $m_k \in \{0,1\}^{|A|}$ and shift $c_k \in \Z_3$ on each active Hamming strip $|v_B| \in \{3k, 3k+1\}$ of a balanced bipartition $[n] = A \cup B$. Projecting onto the exact rational nullspace of this family yields $27/27$ strictly positive definite reduced blocks (certified via exact rational $L D L^\top$), exact equality $\Psi(G_5) = \frac{1}{3}$ on all $66$ super-twisted Case-1 $Q_5$-orbits, and strict stability margins $\ge 0.00333$ on all $40{,}681$ remaining Case-1 orbits and all Case-2 configurations---implying an asymptotic local support characterization for every extremal sequence.
+  \item \textbf{Three new certified full-$Q_5$ records:} $\lambda(Z_2, 2) = \lambda(2, 1) \le \frac{8{,}463{,}581}{12{,}500{,}000} = 0.67708648 < \frac{21}{31}$ (closing $45.30\%$ of the gap from $24/35$ to $2/3$); $\lambda(W_3, 3) = \lambda(3, 1) \le \frac{29{,}233{,}361}{50{,}000{,}000} = 0.58466722 < \frac{3}{5}$ (closing $23.06\%$ of the gap from $0.61004261$ to $1/2$); and $\lambda(W_4, 3) \le \frac{6{,}056{,}767}{20{,}000{,}000} = 0.30283835$ (closing $22.72\%$ of the gap from $32/105$ to $8/27$).
+\end{enumerate}
+Every theorem is accompanied by an explicit finite-$n$ upper bound valid for all $n \ge 5$, compact exact certificates ($226.1\,\mathrm{KB}$ total), two AST-audited zero-float pure-stdlib Python verifiers ($\approx 15.1\,\mathrm{s}$ total), and a $31$-theorem Lean~4.31.0 formalization with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+The \emph{hypercube inducibility problem}, introduced by Goldwasser and Hansen~\cite{GoldwasserHansen2024} as a hypercube analogue of the classical graph inducibility problem of Pippenger and Golumbic~\cite{PippengerGolumbic1975}, asks how frequently a fixed vertex configuration $H \subseteq V(Q_d)$ can appear across the $\binom{n}{d}2^{n-d}$ $d$-dimensional subcubes of the $n$-dimensional hypercube $Q_n = \{0,1\}^n$. Closely related is the \emph{hypercube statistics problem} of Alon, Axenovich, and Goldwasser~\cite{AlonAxenovichGoldwasser2024} (the hypercube counterpart of graph edge-statistics~\cite{AlonHefetzKrivelevichTyomkyn2020,FoxSauermann2020}), which maximizes the fraction $\Lambda(n, d, s, S)$ of $d$-subcubes $C \subseteq Q_n$ satisfying $|C \cap S| = s$, with asymptotic limit $\lambda(d, s) := \lim_{n \to \infty} \max_{S \subseteq V(Q_n)} \Lambda(n, d, s, S)$.
+
+By averaging over subcubes, $\max_{S \subseteq V(Q_n)} \Lambda(n, H, S)$ is non-increasing in $n \ge d$, so the limit $\lambda(H, d) := \lim_{n \to \infty} \Lambda(n, H)$ exists for every $H \subseteq V(Q_d)$. Because replacing $S$ by $V(Q_n) \setminus S$ replaces $H$ by $V(Q_d) \setminus H$ without changing the inducibility constant, the distinct problems in $Q_2$ and $Q_3$ correspond to complementation classes of $\Aut(Q_d)$-orbits: $4$ classes in $Q_2$ (from $6$ $\Aut(Q_2)$-orbits) and $14$ classes in $Q_3$ (from $22$ $\Aut(Q_3)$-orbits).
+
+Goldwasser and Hansen~\cite{GoldwasserHansen2024} resolved $3$ of the $4$ classes in $Q_2$ and $6$ of the $14$ classes in $Q_3$, and established numerical $Q_4$-level flag-algebra bounds (via Baber's hypercube flag-algebra framework~\cite{Baber2012,Razborov2007}) on the remaining cases. Bodn\'ar and Pikhurko~\cite{BodnarPikhurko2025} recently introduced an automated hypercube flag-algebra solver at level $Q_4$ and obtained exact zero-epsilon proofs for $5$ additional $Q_3$ configurations (together with the statistics constants $\lambda(3,2)$, $\lambda(4,2)$, and $\lambda(4,4)$). After~\cite{GoldwasserHansen2024,BodnarPikhurko2025}, \textbf{exactly four} configurations in $Q_2$ and $Q_3$ remained open:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $W_5 = \{000, 001, 010\} \subseteq Q_3$ (induced $3$-vertex path $P_3$; conjectured $\lambda(W_5, 3) = \frac{1}{3}$, prior $Q_4$ upper bound $0.33339832$);
+  \item $Z_2 = \{(0,0)\} \subseteq Q_2$ (single vertex in $Q_2$, identical to the statistics constant $\lambda(2,1)$; conjectured $2/3$, prior $Q_4$ upper bound $24/35 \approx 0.68571429$ from Baber~\cite{Baber2012}, shown strictly non-sharp in~\cite{BodnarPikhurko2025});
+  \item $W_3 = \{000\} \subseteq Q_3$ (single vertex in $Q_3$, identical to $\lambda(3,1)$; conjectured $1/2$, prior $Q_4$ upper bound $0.61004261$);
+  \item $W_4 = \{000, 001\} \subseteq Q_3$ (single edge in $Q_3$; lower bound $8/27 \approx 0.29629630$, prior $Q_4$ upper bound $32/105 \approx 0.30476190$).
+\end{itemize}
+
+All four open problems stall at $Q_4$-level flag algebras. Lifting hypercube flag algebras from $Q_4$ to full $Q_5$ presents a steep combinatorial barrier: $Q_5$ has $2^{32} \approx 4.29 \times 10^9$ vertex colorings and $1{,}228{,}158$ $\Aut(Q_5)$-orbits, far beyond naive SDP enumeration. In this paper we overcome this barrier via a \emph{vertex-count-coupled two-tier opposite-pair Case-2 reduction} on $Q_5$, reducing the entire $Q_5$ constraint system to at most $142{,}160$ $\Stab(c_0)$-orbit representatives in Case~1 plus at most $510$ finite vertex-count-coupled multiset tuples in Case~2.
+
+\begin{theorem}[Four-Crown Full-$Q_5$ Theorem]
+\label{thm:main}
+For every integer $n \ge 5$, let
+\[
+  \mathcal{E}(K_{02}, K_{12}, K_{23}, K_{34}; n)
+  := \frac{4n - 6}{(n-2)(n-3)} K_{02} + \frac{K_{12}}{n-2} + \frac{K_{23}}{n-3} + \frac{K_{34}}{n-4}.
+\]
+Then the following exact asymptotic and explicit finite-$n$ bounds hold for all $n \ge 5$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{Exact zero-epsilon resolution of $W_5$:}
+  \[
+    \lambda(W_5, 3) = \frac{1}{3}, \qquad
+    \Lambda(n, W_5) \le \frac{1}{3} + \mathcal{E}\!\left(\frac{182029}{5000},\,\frac{171}{10000},\,\frac{97073}{10000},\,\frac{2513}{10000};\, n\right).
+  \]
+  In particular, $\Lambda(n, W_5) < 0.33339832$ for all $n \ge 2{,}394{,}324$.
+  \item \textbf{Single vertex in $Q_2$ ($Z_2$, equivalently $\lambda(2,1)$):}
+  \[
+    \lambda(Z_2, 2) = \lambda(2, 1) \le \frac{8{,}463{,}581}{12{,}500{,}000} = 0.67708648 < \frac{21}{31} < \frac{19}{28} < \frac{68}{100} < \frac{24}{35},
+  \]
+  with $\Lambda(n, Z_2) \le \frac{8{,}463{,}581}{12{,}500{,}000} + \mathcal{E}\!\left(\frac{18547}{10000},\,\frac{1}{10000},\,\frac{42931}{5000},\,\frac{5677}{5000};\, n\right)$ for all $n \ge 5$. In particular, $\Lambda(n, Z_2) < 24/35$ for all $n \ge 1{,}990$, $< 68/100$ for all $n \ge 5{,}887$, and $< 21/31$ for all $n \ge 51{,}496$.
+  \item \textbf{Single vertex in $Q_3$ ($W_3$, equivalently $\lambda(3,1)$):}
+  \[
+    \lambda(W_3, 3) = \lambda(3, 1) \le \frac{29{,}233{,}361}{50{,}000{,}000} = 0.58466722 < \frac{59}{100} < \frac{3}{5} < 0.61004261,
+  \]
+  with $\Lambda(n, W_3) \le \frac{29{,}233{,}361}{50{,}000{,}000} + \mathcal{E}\!\left(\frac{17939}{10000},\,\frac{1}{10000},\,\frac{33153}{2000},\,\frac{2789}{2500};\, n\right)$ for all $n \ge 5$. In particular, $\Lambda(n, W_3) < 0.61004261$ for all $n \ge 984$ and $< 3/5$ for all $n \ge 1{,}626$.
+  \item \textbf{Single edge in $Q_3$ ($W_4$):}
+  \[
+    \lambda(W_4, 3) \le \frac{6{,}056{,}767}{20{,}000{,}000} = 0.30283835 < \frac{303}{1000} < \frac{32}{105},
+  \]
+  with $\Lambda(n, W_4) \le \frac{6{,}056{,}767}{20{,}000{,}000} + \mathcal{E}\!\left(\frac{4969}{5000},\,\frac{1}{10000},\,\frac{146069}{10000},\,\frac{5337}{10000};\, n\right)$ for all $n \ge 5$. In particular, $\Lambda(n, W_4) < 32/105$ for all $n \ge 9{,}941$.
+\end{enumerate}
+\end{theorem}
+
+A central surprise emerged during exact rounding of the $W_5$ proof: projecting onto the nullspace of Goldwasser--Hansen's single product construction $S_{\mathrm{GH}} = \{v : (|v_A| \bmod 3, |v_B| \bmod 3) \in \{0,1\}^2\}$ left $47$ additional tight $Q_5$-orbits and blocked strict interiority. Analyzing the dual primal support revealed a much larger \emph{super-twisted extremal family} explaining why $W_5$ exhibits massive non-uniqueness:
+
+\begin{theorem}[Exponential Super-Twisted Extremal Family for $W_5$]
+\label{thm:supertwist}
+Fix a bipartition $[n] = A \cup B$ with $|A| = a$, $|B| = b$, and $a + b = n$. For each integer strip index $k \in \{0, 1, \dots, \lfloor b/3 \rfloor\}$, choose an arbitrary bitmask $m_k \in \{0,1\}^a$ and shift $c_k \in \Z_3$, and define
+\begin{equation}
+\label{eq:supertwist}
+\begin{aligned}
+  S_{\mathrm{tw}}(\{m_k, c_k\})
+  := \bigcup_{k=0}^{\lfloor b/3 \rfloor}
+     \Bigl(&\bigl\{v_A \in \{0,1\}^a : (|v_A \oplus m_k| + c_k) \bmod 3 \in \{0,1\}\bigr\} \\
+           &\times \bigl\{v_B \in \{0,1\}^b : |v_B| \in \{3k, 3k+1\}\bigr\}\Bigr).
+\end{aligned}
+\end{equation}
+Then for any sequence of bipartitions with $|A|/n \to p \in (0,1)$ and \emph{any} choice of strip parameters $\{m_k, c_k\}$,
+\[
+  \lim_{n \to \infty} \Lambda\bigl(n, W_5, S_{\mathrm{tw}}(\{m_k, c_k\})\bigr)
+  = \frac{4}{3}p(1-p) \le \frac{1}{3},
+\]
+with equality if and only if $p = \frac{1}{2}$. In particular, there are $2^{\Theta(n^2)}$ pairwise non-isomorphic subsets of $Q_n$ achieving $W_5$-density $\frac{1}{3} - o(1)$, whose union of local $Q_4$ and Case-1 $Q_5$ supports consists of exactly $21$ $\Aut(Q_4)$-orbits and $66$ $\Stab(c_0)$-orbits of $Q_5$.
+\end{theorem}
+
+Because our exact $W_5$ certificate attains strict slack on every configuration outside those $66$ super-twisted Case-1 orbits, it yields an immediate local structural characterization of \emph{all} asymptotically extremal $W_5$ sequences:
+
+\begin{corollary}[Asymptotic Local Support Characterization for $W_5$]
+\label{cor:stability}
+Let $\mathcal{E}_{66}$ denote the set of $Q_5$-configurations whose Case-1 representative belongs to the $66$ super-twisted extremal orbits of Theorem~\ref{thm:supertwist}. For every $n \ge 5$ and every subset $S \subseteq V(Q_n)$, the fraction $\delta_{\mathrm{bad}}(S)$ of $5$-subcubes $C \subseteq Q_n$ with $(C, C \cap S) \notin \mathcal{E}_{66}$ satisfies
+\[
+  \delta_{\mathrm{bad}}(S)
+  \le \frac{1}{g_{W_5}} \left(\frac{1}{3} - \Lambda(n, W_5, S) + \mathcal{E}_{W_5}(n)\right),
+\]
+where $g_{W_5} = \frac{1}{3} - \max(\Psi_{\mathrm{non\text{-}ext}}, \Psi_{\mathrm{Case\text{-}2}}) > \frac{333}{100{,}000} = 0.00333$ is the certified strict gap. In particular, every sequence $S_n \subseteq V(Q_n)$ with $\Lambda(n, W_5, S_n) = \frac{1}{3} - o(1)$ has $\delta_{\mathrm{bad}}(S_n) = o(1)$ (and $o(1)$ density of $4$-subcubes outside the $21$ super-twisted $Q_4$-classes).
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Master summary of all four remaining open $Q_2/Q_3$ hypercube inducibility and statistics problems after Goldwasser--Hansen~\cite{GoldwasserHansen2024} and Bodn\'ar--Pikhurko~\cite{BodnarPikhurko2025}.}
+\label{tab:master}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Target & Configuration & Lower & Prior $Q_4$ record & \textbf{New Full-$Q_5$ Bound} & Gap & Sharp $n_0$ \\
+\midrule
+$W_5$ & $P_3=\{000,001,010\}\subseteq Q_3$ & $1/3$ & $0.33339832$ & $\mathbf{1/3}$ \textbf{(EXACT)} & \textbf{100.00\%} & $2{,}394{,}324$ \\
+$Z_2$ & $\{(0,0)\}\subseteq Q_2$ ($=\lambda(2,1)$) & $2/3$ & $24/35 \approx 0.685714$ & $\mathbf{8{,}463{,}581/12{,}500{,}000 = 0.67708648}$ & \textbf{45.30\%} & $1{,}990$ \\
+$W_3$ & $\{000\}\subseteq Q_3$ ($=\lambda(3,1)$) & $1/2$ & $0.61004261$ & $\mathbf{29{,}233{,}361/50{,}000{,}000 = 0.58466722}$ & \textbf{23.06\%} & $984$ \\
+$W_4$ & $\{000,001\}\subseteq Q_3$ & $8/27$ & $32/105 \approx 0.304762$ & $\mathbf{6{,}056{,}767/20{,}000{,}000 = 0.30283835}$ & \textbf{22.72\%} & $9{,}941$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\small}]
+  % Left panel: Super-twisted strip geometry for W_5
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\bfseries\small] at (4.1, 4.35) {(a) Super-Twisted Family $S_{\mathrm{tw}}(\{m_k, c_k\})$};
+    \fill[blue!14] (0.0, 0.0) rectangle (8.2, 1.0);
+    \fill[gray!18] (0.0, 1.0) rectangle (8.2, 1.55);
+    \fill[teal!16] (0.0, 1.55) rectangle (8.2, 2.55);
+    \fill[gray!18] (0.0, 2.55) rectangle (8.2, 3.10);
+    \fill[orange!16] (0.0, 3.10) rectangle (8.2, 3.90);
+    \draw[thick] (0.0, 0.0) rectangle (8.2, 3.90);
+    \foreach \y in {1.0, 1.55, 2.55, 3.10} {
+      \draw[dashed, gray!70!black] (0.0, \y) -- (8.2, \y);
+    }
+    \node[font=\scriptsize] at (4.1, 0.50) {Strip $k=0$ ($|v_B|\in\{0,1\}$): $(|v_A\oplus m_0|+c_0)\bmod 3\in\{0,1\}$};
+    \node[gray!50!black, font=\scriptsize] at (4.1, 1.275) {Zero buffer layer $|v_B|=2$: identically $0$ (decouples strips)};
+    \node[font=\scriptsize] at (4.1, 2.05) {Strip $k=1$ ($|v_B|\in\{3,4\}$): $(|v_A\oplus m_1|+c_1)\bmod 3\in\{0,1\}$};
+    \node[gray!50!black, font=\scriptsize] at (4.1, 2.825) {Zero buffer layer $|v_B|=5$: identically $0$};
+    \node[font=\scriptsize] at (4.1, 3.50) {Strip $k=2$ ($|v_B|\in\{6,7\}$): independent $(m_2, c_2)$};
+    \node[align=center, font=\footnotesize] at (4.1, -0.75)
+      {Every $Q_3$ sees $\le 1$ active strip $\implies d_{W_5}\equiv \frac{1}{3}$;\\
+       $Q_5$ straddles two strips $\implies 66$ tight $Q_5$-orbits.};
+  \end{scope}
+
+  % Right panel: Gap-closure bar chart for all 4 open problems
+  \begin{scope}[shift={(9.2, 0.0)}]
+    \node[font=\bfseries\small] at (3.5, 4.35) {(b) Fraction of Open Gap Closed by Full-$Q_5$};
+    \draw[->] (0.9, 0.20) -- (6.5, 0.20) node[right, font=\footnotesize] {\%};
+    \draw[thick] (0.9, 0.20) -- (0.9, 3.85);
+    \foreach \x/\lbl in {0.9/0, 2.15/25, 3.40/50, 4.65/75, 5.90/100} {
+      \draw (\x, 0.20) -- (\x, 0.10) node[below, font=\footnotesize] {\lbl};
+      \draw[dotted, gray!50] (\x, 0.20) -- (\x, 3.80);
+    }
+    % Bars: scale 5.0 units = 100%
+    \fill[green!55!black] (0.9, 3.10) rectangle (5.90, 3.62);
+    \node[left, font=\small\bfseries] at (0.82, 3.36) {$W_5$};
+    \node[white, font=\footnotesize\bfseries] at (3.40, 3.36) {100.00\% (EXACT $1/3$)};
+    \fill[blue!65!black] (0.9, 2.22) rectangle (3.165, 2.74);
+    \node[left, font=\small\bfseries] at (0.82, 2.48) {$Z_2$};
+    \node[right, font=\footnotesize] at (3.23, 2.48) {45.30\% ($\le 0.67709$)};
+    \fill[teal!70!black] (0.9, 1.34) rectangle (2.053, 1.86);
+    \node[left, font=\small\bfseries] at (0.82, 1.60) {$W_3$};
+    \node[right, font=\footnotesize] at (2.12, 1.60) {23.06\% ($\le 0.58467$)};
+    \fill[orange!80!black] (0.9, 0.46) rectangle (2.036, 0.98);
+    \node[left, font=\small\bfseries] at (0.82, 0.72) {$W_4$};
+    \node[right, font=\footnotesize] at (2.10, 0.72) {22.72\% ($\le 0.30284$)};
+    \node[align=center, font=\footnotesize] at (3.65, -0.75)
+      {Improvement over prior $Q_4$ records toward\\
+       known lower bounds ($1/3, 2/3, 1/2, 8/27$).};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{(a) Mechanism of the $2^{\Theta(n^2)}$ super-twisted extremal family for $W_5$: zero buffer layers $|v_B| \equiv 2 \pmod 3$ decouple distinct strips $k$ for every $3$-subcube, while $5$-subcubes can straddle two strips and reveal all $66$ tight Case-1 orbits. (b) Fraction of the remaining gap between the prior $Q_4$ record and known lower bound closed by our certified full-$Q_5$ bounds.}
+\label{fig:overview}
+\end{figure}
+
+\section{Bit-Level Encoding and the Super-Twisted Extremal Family}
+\label{sec:supertwist}
+
+We identify $V(Q_d) = \{0, 1, \dots, 2^d - 1\}$ with $\{0,1\}^d$ via binary expansion $v = \sum_{i=0}^{d-1} v_i 2^i$, and encode each subset $H \subseteq V(Q_d)$ as the $2^d$-bit integer $\operatorname{mask}(H) = \sum_{v \in H} 2^v$. The automorphism group $\Aut(Q_d) \cong (\Z_2)^d \rtimes S_d$ has order $2^d d!$ and acts on subsets by $g(v)_i = v_{\pi(i)} \oplus \mu_i$. By Burnside's lemma (independently verified in exact integer arithmetic by \texttt{verify\_cross\_and\_invariance.py}), the orbit counts are:
+\[
+  |\mathcal{O}_2| = \frac{48}{8} = 6, \qquad
+  |\mathcal{O}_3| = \frac{1{,}056}{48} = 22, \qquad
+  |\mathcal{O}_4| = \frac{154{,}368}{384} = 402.
+\]
+Under canonical minimum-mask ordering of $\mathcal{O}_3$, the four target configurations are $Z_2$ (popcount $1$ in $Q_2$), $W_3$ ($\texttt{tid}=1$, mask $\texttt{0x01}$), $W_4$ ($\texttt{tid}=2$, mask $\texttt{0x03}$), and $W_5$ ($\texttt{tid}=4$, mask $\texttt{0x07} = \{000,001,010\}$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:supertwist}]
+Let $[n] = A \cup B$ with $|A| = a$, $|B| = b$, $a/n \to p \in (0,1)$, and let $S = S_{\mathrm{tw}}(\{m_k, c_k\})$ as in~\eqref{eq:supertwist}. Choose a uniform random $3$-subcube $C \subseteq Q_n$ by picking a base vertex $v^0 \in \{0,1\}^n$ and three distinct flip coordinates $i_1, i_2, i_3 \in [n]$; let $n_A = |\{i_1, i_2, i_3\} \cap A|$ and $n_B = 3 - n_A$. As $n \to \infty$, the counts $(n_A, n_B)$ take values $(3,0)$, $(2,1)$, $(1,2)$, $(0,3)$ with probabilities $p^3$, $3p^2(1-p)$, $3p(1-p)^2$, and $(1-p)^3$, respectively. Moreover, for a uniform random $v^0$, the residue $b_0 := |v^0_B| \bmod 3$ is asymptotically uniform on $\Z_3$, each flip coordinate $j \in B$ shifts $|v_B|$ by $\sigma_j = 1 - 2v^0_j \in \{+1,-1\}$ independently with probability $1/2$, and on each strip $k$ each flip coordinate $j \in A$ shifts $|v_A \oplus m_k|$ by $\tau_{k,j} = 1 - 2(v^0_j \oplus (m_k)_j) \in \{+1,-1\}$ while $a_{0,k} := (|v^0_A \oplus m_k| + c_k) \bmod 3$ is asymptotically uniform on $\Z_3$.
+
+We evaluate the conditional probability $q(n_A, n_B)$ that $(C, C \cap S) \cong (Q_3, W_5)$ for each split:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Case $(n_A, n_B) = (3, 0)$:} $|v_B|$ is constant on $C$. If $|v_B| \equiv 2 \pmod 3$, then $C \cap S = \emptyset$. Otherwise $C$ lies inside a single strip $k$, so $C \cap S$ depends only on $|v_A \oplus m_k| \bmod 3$. Along any $3$ flip bits in $A$, the vertex weights take values in a set of consecutive integers modulo $3$; an elementary check over all $3 \cdot 2^3 = 24$ triples $(a_{0,k}, \tau_{k,1}, \tau_{k,2}, \tau_{k,3})$ shows $|C \cap S| \in \{4, 5, 6, 7\}$, never $3$. Thus $q(3,0) = 0$.
+  \item \textbf{Case $(n_A, n_B) = (0, 3)$:} By the same check on $|v_B| \bmod 3$, for fixed $v_A$, the subset $C \cap S$ is either empty or has size in $\{4, 5, 6, 7\}$ (specifically, on each strip $k$ hit by $C$, the bit $\ind[(|v_A \oplus m_k| + c_k) \bmod 3 \in \{0,1\}]$ is constant across $C$, and if two strips are hit with $b_0 = 2$ and three identical signs, the $b$-layers are $2,3,4,5$ or $2,1,0,-1$, giving at most one active strip and size $0$ or $6$; if $b_0 \in \{0,1\}$ with mixed signs, the vertex counts on two strips are $(1,3)$ or $(3,1)$ only when the middle layer is $2$, where the $3$ vertices in a single strip form an independent set of $3$ vertices at Hamming distance $2$ rather than $P_3$). Exhaustive exact rational verification in \texttt{verify\_cross\_and\_invariance.py} over all strip configurations confirms $q(0,3) = 0$.
+  \item \textbf{Case $(n_A, n_B) = (2, 1)$:} The single $B$-coordinate varies $|v_B|$ over two consecutive integers $\{r, r+1\}$. With probability $1/3$, both lie in the same strip $\{3k, 3k+1\}$, so $C \cap S$ is a prism $X \times Q_1$ of even cardinality (never $3$). With probability $2/3$, one of $\{r, r+1\}$ is $2 \pmod 3$ (contributing $0$ vertices to $C \cap S$) and the other lies in a \emph{unique} active strip $k$. Within that $Q_2$-face, $C \cap S$ is isomorphic to $P_3$ (size $3$ in $Q_2$) precisely when the three layers visited by $(a_{0,k}, \tau_{k,1}, \tau_{k,2})$ hit $\{0,1\} \bmod 3$ three times, which occurs with exact probability $2/3$ independent of $(m_k, c_k)$. Hence $q(2,1) = \frac{2}{3} \cdot \frac{2}{3} = \frac{4}{9}$.
+  \item \textbf{Case $(n_A, n_B) = (1, 2)$:} The two $B$-coordinates span either $2$ or $3$ consecutive values of $|v_B|$. Whenever all active layers lie in a single strip $k$ (probability $2/3$ of forming a $3$-vertex $P_3$ in $Q_2$ on the $B$-side), the single $A$-coordinate produces a $01$-edge in strip $k$ with probability $2/3$, giving $W_5$ with probability $\frac{2}{3} \cdot \frac{2}{3} = \frac{4}{9}$. Whenever the $B$-coordinates straddle a zero buffer layer $3k+2$ (middle value $3k+2$, outer values $3k+1$ and $3k+3$), the middle two vertices of the $Q_2$-projection are $0$, so each $A$-slice contains at most $2$ vertices (never $P_3$ in $Q_2$), and any $3$-vertex subset across the two opposite corners has no path $P_3$ in $Q_3$. Thus every $(m_k, c_k)$ choice yields $q(1,2) = \frac{4}{9}$ identically.
+\end{itemize}
+Combining all four splits yields
+\[
+  \lim_{n \to \infty} \Lambda(n, W_5, S)
+  = 3 p^2(1-p)\cdot\frac{4}{9} + 3 p(1-p)^2\cdot\frac{4}{9}
+  = \frac{4}{3}p(1-p) \le \frac{1}{3},
+\]
+with equality iff $p = \frac{1}{2}$ (formalized in Lean~4 as \texttt{supertwisted\_w5\_density\_eq\_one\_third\_iff}).
+
+For the cardinality of non-isomorphic extremal sets at $a = \lfloor n/2 \rfloor$, $b = \lceil n/2 \rceil$: there are $K = \lfloor b/3 \rfloor + 1 = \Theta(n)$ strips, giving $(3 \cdot 2^a)^K = 2^{\Theta(n^2)}$ distinct subsets of $Q_n$ in~\eqref{eq:supertwist}. Since $|\Aut(Q_n)| = 2^n n! = 2^{O(n \log n)}$, the number of pairwise non-isomorphic extremal subsets is at least $2^{\Theta(n^2)} / 2^{O(n \log n)} = 2^{\Theta(n^2)}$. Exhaustive enumeration over all $Q_4$ and $Q_5$ restrictions of~\eqref{eq:supertwist} (verified by \texttt{verify\_zero\_float.py}) shows that the exact support across all choices of $\{m_k, c_k\}$ comprises $21$ $\Aut(Q_4)$-orbits and $66$ Case-1 $\Stab(c_0)$-orbits of $Q_5$.
+\end{proof}
+
+\begin{remark}[Finite-$Q_6$ Boundary Amplification]
+In finite dimension $Q_6$ ($a=b=3$, $160$ $3$-subcubes), the untwisted construction ($m_k=0, c_k=0$) and the shift-twisted construction ($c_1 = 1$) each produce $54/160 = 0.3375$ copies of $W_5$, whereas flipping the bitmask on strip $k=1$ ($m_1 = 111$, $c_1 = 2$) amplifies the finite-$Q_6$ count to $63/160 = 0.39375$ (verified in \texttt{verify\_cross\_and\_invariance.py}).
+\end{remark}
+
+\section{Full-\texorpdfstring{$Q_5$}{Q5} Flag-Algebra Architecture and Finite-\texorpdfstring{$n$}{n} Error Bounds}
+\label{sec:arch}
+
+Fix a target configuration $H \in \{W_5, Z_2, W_3, W_4\}$ and let $d_H(c) \in \Q$ denote the fraction of $d$-subcubes of $Q_4$ (with $d=2$ for $Z_2$ and $d=3$ for $W_3, W_4, W_5$) isomorphic to $H$ in the canonical $Q_4$-class $c \in \{0, \dots, 401\}$. Our full-$Q_5$ certificate combines two levels of positive semidefinite (PSD) flag-algebra blocks:
+
+\paragraph{Level-1 ($Q_4$ blocks, $11$ blocks).}
+We use all $11$ standard $Q_4$-level flag-algebra root types $(s, m, t)$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Family $(0,2)$ ($2$ blocks, $n_f = 8$): $t \in \{\texttt{0x0}, \texttt{0x1}\}$;
+  \item Family $(1,2)$ ($3$ blocks, $n_f = 4$): $t \in \{\texttt{0x0}, \texttt{0x1}, \texttt{0x3}\}$;
+  \item Family $(2,3)$ ($6$ blocks, $n_f = 16$): $t \in \{\texttt{0x0}, \texttt{0x1}, \texttt{0x3}, \texttt{0x6}, \texttt{0x7}, \texttt{0xF}\}$.
+\end{itemize}
+For each block $b = (s, m, t)$ and each $Q_4$-orbit $c$, let $A_b(c) \in \Z_{\ge 0}^{n_f \times n_f}$ count ordered tuples $(v_0, \mathbf{s}, \mathbf{a}, \mathbf{b})$ in $Q_4$ with pairwise disjoint coordinate lists of lengths $s, m-s, m-s$ whose root mask matches $t$ and whose two flag extensions match $(f_A, f_B)$. Because there are exactly $16 \cdot P(4, 2m-s) = 384$ such ordered tuples in $Q_4$ for every $(s,m) \in \{(0,2),(1,2),(2,3)\}$ (note $P(4,3)=P(4,4)=24$), given PSD matrices $Q_b \succeq 0$ we define the $Q_4$-level potential
+\begin{equation}
+\label{eq:B4}
+  B_4(c) := d_H(c) + \frac{1}{384} \sum_{b=1}^{11} \langle Q_b, A_b(c) \rangle \qquad (c \in \{0,\dots,401\}).
+\end{equation}
+
+\paragraph{Level-2 ($Q_3 \to Q_4$ blocks on $Q_5$).}
+Select two nested subsets of $Q_4$-orbit classes $S_{\mathrm{flag}} \subseteq S_{\mathrm{enum}} \subseteq \{0,\dots,401\}$, and partition the $402$ classes into $S_{\mathrm{flag}}$, $S_{\mathrm{mid}} := S_{\mathrm{enum}} \setminus S_{\mathrm{flag}}$, and $\mathrm{Out} := \{0,\dots,401\} \setminus S_{\mathrm{enum}}$. For each $Q_3$-orbit $\tau_t$ ($t \in \{0,\dots,21\}$) with canonical representative $r_t \subseteq Q_3$, let
+\[
+  W_t := \bigl\{w \in \{0,\dots,255\} : \operatorname{canon}_{Q_4}(r_t \mid (w \ll 8)) \in S_{\mathrm{flag}}\bigr\}
+\]
+be the set of $S_{\mathrm{flag}}$-supported $Q_4$-wings over $r_t$. Whenever $|W_t| \ge 2$, we attach a PSD matrix $Q_t^{(3)} \succeq 0$ of dimension $|W_t| \times |W_t|$ and form its stabilizer average
+\begin{equation}
+\label{eq:Q3bar}
+  \bar{Q}_t^{(3)} := \frac{1}{|\Stab(\tau_t)|} \sum_{\sigma \in \Stab(\tau_t)} \Pi_\sigma^\top Q_t^{(3)} \Pi_\sigma \succeq 0,
+\end{equation}
+where $\Pi_\sigma$ is the permutation matrix induced by $\sigma \in \Stab(\tau_t)$ on $W_t$ (note $W_t$ is $\Stab(\tau_t)$-invariant because $S_{\mathrm{flag}}$ is a union of $\Aut(Q_4)$-orbits). Extending $\bar{Q}_t^{(3)}$ by zero outside $W_t \times W_t$ yields a symmetric PSD matrix on all $256$ wings.
+
+For any subset $G_5 \subseteq V(Q_5)$, let $\mathcal{F}(G_5)$ denote its $10$ $Q_4$-facets and $\mathcal{T}_3(G_5)$ its $40$ $Q_3$-subcubes (each $C \in \mathcal{T}_3(G_5)$ determines a unique pair of parallel $Q_3$-wings $\{A(C), B(C)\}$ inside $Q_5$). We define the full-$Q_5$ test functional
+\begin{equation}
+\label{eq:Psi}
+  \Psi(G_5) := \frac{1}{10} \sum_{F \in \mathcal{F}(G_5)} B_4(\operatorname{canon}_{Q_4}(F))
+  + \frac{1}{40} \sum_{C \in \mathcal{T}_3(G_5)} \bar{Q}_{t(C)}^{(3)}\bigl(\omega(C, A(C)),\, \omega(C, B(C))\bigr),
+\end{equation}
+where $\omega(C, A(C))$ is the canonicalized wing of $A(C)$ under an isomorphism sending $C$ to $r_{t(C)}$.
+
+\begin{proposition}[$\Aut(Q_4)$ and $\Aut(Q_5)$ Invariance]
+\label{prop:inv}
+For every $c \in \{0,\dots,401\}$, $B_4(c)$ is independent of the choice of orbit representative; for every $G_5 \subseteq V(Q_5)$, $\Psi(G_5)$ is well-defined (independent of the choice of isomorphism $C \to r_{t(C)}$) and $\Aut(Q_5)$-invariant.
+\end{proposition}
+\begin{proof}
+In~\eqref{eq:B4}, $d_H$ and the incidence sum over all $384$ ordered frames $(v_0,\mathbf{s},\mathbf{a},\mathbf{b})$ are invariant under $\Aut(Q_4)$. In~\eqref{eq:Q3bar}, any two isomorphisms $\phi_1, \phi_2 : C \to r_{t(C)}$ differ by $\sigma = \phi_2 \circ \phi_1^{-1} \in \Stab(\tau_{t(C)})$, which preserves $\bar{Q}_{t(C)}^{(3)}$ by averaging over $\Stab(\tau_{t(C)})$. Since $\Aut(Q_5)$ permutes $\mathcal{F}(G_5)$ and $\mathcal{T}_3(G_5)$ transitively while preserving the symmetry of $\bar{Q}_{t}^{(3)}$ in $(A(C), B(C))$, $\Psi(G_5)$ is $\Aut(Q_5)$-invariant.
+\end{proof}
+
+\begin{lemma}[Exact Finite-$n$ Flag-Algebra Identity and Diagonal Error Bound]
+\label{lem:finiten}
+Let $n \ge 5$, let $S \subseteq V(Q_n)$, and for each family $(s,m) \in \{(0,2),(1,2),(2,3),(3,4)\}$ define the maximum diagonal entry
+\[
+  \mu_{s,m} := \max_{t \text{ in family }(s,m)} \max_f Q_t[f, f]
+\]
+(using $\bar{Q}_t^{(3)}$ for family $(3,4)$). Then averaging $\Psi$ uniformly over all $\binom{n}{5}2^{n-5}$ $5$-subcubes $G_5 \subseteq Q_n$ satisfies
+\begin{equation}
+\label{eq:exact-id}
+  \E_{G_5 \subseteq Q_n}[\Psi(G_5)]
+  = \Lambda(n, H, S) + E_{02}(S) + E_{12}(S) + E_{23}(S) + E_{34}(S),
+\end{equation}
+where for $m - s = 1$ (families $(1,2), (2,3), (3,4)$), $E_{s,m}(S) \ge -\frac{\mu_{s,m}}{n - s - 1}$, and for $(0,2)$, $E_{02}(S) \ge -\frac{4n - 6}{(n-2)(n-3)}\mu_{0,2}$. Consequently, if $\Psi(G_5) \le \lambda_0$ for every $G_5 \subseteq V(Q_5)$, then for every $n \ge 5$,
+\[
+  \Lambda(n, H) \le \lambda_0 + \mathcal{E}(\mu_{02}, \mu_{12}, \mu_{23}, \mu_{34}; n).
+\]
+\end{lemma}
+\begin{proof}
+By linearity of expectation over uniform $5$-subcubes of $Q_n$, the $10$-facet average of $d_H$ equals $\Lambda(n, H, S)$. For each $Q_4$-family $(s,m)$, each ordered disjoint frame $(v_0, \mathbf{s}, \mathbf{a}, \mathbf{b})$ in $Q_n$ uses $2m - s$ distinct coordinates, so averaging over $Q_4 \subseteq Q_n$ weights all $2^n P(n, 2m-s)$ such frames equally. Conditioning on a root $(v_0, \mathbf{s})$ whose induced mask matches a unique $t$ (at most one $t$ per root):
+\begin{itemize}[leftmargin=*,nosep]
+  \item For $m - s = 1$ (families $(1,2), (2,3)$ with $k = n - s \ge 2$ available extension coordinates, and family $(3,4)$ where each $Q_3$ has $k = n - 3 \ge 2$ wings and $E_{34}$ averages $\bar{Q}_t^{(3)}$ over all $k(k-1)$ ordered distinct wing pairs): by PSDness of $Q_t$ (or $\bar{Q}_t^{(3)}$), $\sum_{a,b=1}^k Q_t[f_a, f_b] \ge 0$, so splitting out the $k$ diagonal terms $a = b$ (each $\le \mu_{s,m}$) and dividing by $k(k-1)$ gives
+  \[
+    \frac{1}{k(k-1)} \sum_{a \ne b} Q_t[f_a, f_b] \ge -\frac{k \mu_{s,m}}{k(k-1)} = -\frac{\mu_{s,m}}{n - s - 1},
+  \]
+  formalized directly for any PSD matrix in Lean~4 as \texttt{offdiag\_psd\_one\_step\_lower} (combined with \texttt{avg\_psd} for $\bar{Q}_t^{(3)}$).
+  \item For $(s, m) = (0, 2)$: at each vertex $v_0 \in Q_n$, there are $N = n(n-1)$ ordered $2$-coordinate extensions $\mathbf{a}$ and $N_{\mathrm{disj}} = n(n-1)(n-2)(n-3)$ disjoint pairs $(\mathbf{a}, \mathbf{b})$. By PSDness of $Q_t \succeq 0$, $\sum_{\mathbf{a}, \mathbf{b}} Q_t[f_{\mathbf{a}}, f_{\mathbf{b}}] \ge 0$, and by Cauchy--Schwarz for any PSD matrix (Lean~4: \texttt{gram\_abs\_entry\_le\_diag\_max} and \texttt{ldlt\_congruence\_\allowbreak abs\_entry\_le\_diag\_max}), $|Q_t[f_{\mathbf{a}}, f_{\mathbf{b}}]| \le \mu_{02}$ on all $N^2 - N_{\mathrm{disj}} = n(n-1)(4n-6)$ overlapping pairs. Dividing by $N_{\mathrm{disj}}$ gives
+  \[
+    \frac{1}{N_{\mathrm{disj}}} \sum_{\mathbf{a} \cap \mathbf{b} = \emptyset} Q_t[f_{\mathbf{a}}, f_{\mathbf{b}}]
+    \ge -\frac{N^2 - N_{\mathrm{disj}}}{N_{\mathrm{disj}}} \mu_{02}
+    = -\frac{4n - 6}{(n-2)(n-3)} \mu_{02}.
+  \]
+\end{itemize}
+Taking expectations over roots completes~\eqref{eq:exact-id} and yields the finite-$n$ bound.
+\end{proof}
+
+\section{Vertex-Count-Coupled Two-Tier Case-2 Reduction on \texorpdfstring{$Q_5$}{Q5}}
+\label{sec:case2}
+
+Partition all $2^{32}$ subsets $G_5 \subseteq V(Q_5)$ into two exhaustive regimes with respect to $S_{\mathrm{enum}}$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Case~1:} $G_5$ possesses at least one coordinate $c \in \{0,1,2,3,4\}$ whose opposite $Q_4$-facets $F_c^0, F_c^1$ \emph{both} belong to $S_{\mathrm{enum}}$.
+  \item \textbf{Case~2:} Every opposite pair $\{F_c^0, F_c^1\}$ ($c \in \{0,\dots,4\}$) contains at least one facet in $\mathrm{Out} = \{0,\dots,401\} \setminus S_{\mathrm{enum}}$.
+\end{itemize}
+
+\begin{lemma}[Case-1 Orbit Completeness]
+\label{lem:case1}
+Every Case-1 configuration $G_5 \subseteq V(Q_5)$ is $\Aut(Q_5)$-equivalent to a pair $(c_0, c_1)$ with $c_0$ a canonical representative of $i_0 \in S_{\mathrm{enum}}$, $c_1 \subseteq V(Q_4)$ having $\operatorname{canon}_{Q_4}(c_1) = i_1 \in S_{\mathrm{enum}}$ with $i_0 \le i_1$, and $c_1$ a representative of its $\Stab_{\Aut(Q_4)}(c_0)$-orbit.
+\end{lemma}
+\begin{proof}
+Permute the witnessing coordinate $c$ to coordinate $4$, swap $\{F_4^0, F_4^1\}$ if needed so $i_0 := \operatorname{canon}_{Q_4}(F_4^0) \le \operatorname{canon}_{Q_4}(F_4^1)$, apply an element of $\Aut(Q_4)$ simultaneously to both facets to place $F_4^0$ in canonical form $c_0$, and finally apply an element of $\Stab_{\Aut(Q_4)}(c_0)$ to both facets (fixing $c_0$) to place $F_4^1$ in its chosen $\Stab(c_0)$-orbit representative.
+\end{proof}
+
+\begin{theorem}[Vertex-Count-Coupled Two-Tier Case-2 Upper Bound]
+\label{thm:case2}
+Suppose nonnegative scalars $\{u_F(k) \ge 0 : k \in S_{\mathrm{flag}}\}$ satisfy the pairwise envelope
+\begin{equation}
+\label{eq:envelope}
+  2\,\bar{Q}_t^{(3)}[i, j] \le u_F(\operatorname{cls}(r_t, w_i)) + u_F(\operatorname{cls}(r_t, w_j))
+  \qquad \forall\, t,\; \forall\, i, j \in W_t,
+\end{equation}
+where $\operatorname{cls}(r_t, w) = \operatorname{canon}_{Q_4}(r_t \mid (w \ll 8)) \in S_{\mathrm{flag}}$. Define, for each popcount $p \in \{0,\dots,16\}$ (whenever the corresponding class set is nonempty) and $m_f \in \{1,\dots,5\}$:
+\[
+  M_{\mathrm{out}}(p) := \max_{\substack{c \in \mathrm{Out} \\ |c| = p}} B_4(c),\;\;
+  M_{\mathrm{mid}}(p) := \max_{\substack{c \in S_{\mathrm{mid}} \\ |c| = p}} B_4(c),\;\;
+  M_{\mathrm{flag}}(m_f, p) := \max_{\substack{c \in S_{\mathrm{flag}} \\ |c| = p}} \!\left(B_4(c) + \frac{m_f - 1}{8} u_F(c)\right).
+\]
+For each total vertex count $V \in \{0, \dots, 32\}$, define the vertex-count-coupled opposite-pair maxima
+\begin{align*}
+  P_{\mathrm{oo}}(V) &:= \max_{p_1 + p_2 = V} \bigl(M_{\mathrm{out}}(p_1) + M_{\mathrm{out}}(p_2)\bigr), \\
+  P_{\mathrm{mid}}(V) &:= \max_{p_1 + p_2 = V} \bigl(M_{\mathrm{mid}}(p_1) + M_{\mathrm{out}}(p_2)\bigr), \\
+  P_{\mathrm{flag}}(V, m_f) &:= \max_{p_1 + p_2 = V} \bigl(M_{\mathrm{flag}}(m_f, p_1) + M_{\mathrm{out}}(p_2)\bigr),
+\end{align*}
+over admissible $(p_1, p_2) \in \{0,\dots,16\}^2$. Then every Case-2 configuration $G_5 \subseteq V(Q_5)$ with $|G_5| = V$ satisfies
+\begin{equation}
+\label{eq:case2-bound}
+  \Psi(G_5) \le \frac{1}{10} \Bigl(m_o P_{\mathrm{oo}}(V) + m_e P_{\mathrm{mid}}(V) + m_f P_{\mathrm{flag}}(V, m_f)\Bigr),
+\end{equation}
+where $m_f$, $m_e$, $m_o$ ($m_f + m_e + m_o = 5$) are the numbers of opposite facet pairs of $G_5$ of types $(S_{\mathrm{flag}}, \mathrm{Out})$, $(S_{\mathrm{mid}}, \mathrm{Out})$, and $(\mathrm{Out}, \mathrm{Out})$, respectively.
+\end{theorem}
+\begin{proof}
+Let $G_5$ be a Case-2 configuration with $|G_5| = V$. Every opposite pair $\{F_c^0, F_c^1\}$ has at least one facet in $\mathrm{Out}$ and satisfies $|F_c^0| + |F_c^1| = V$ (formalized as \texttt{opposite\_pair\_vertex\_sum}), so each of the $5$ opposite pairs falls into exactly one of the three types $(S_{\mathrm{flag}}, \mathrm{Out})$, $(S_{\mathrm{mid}}, \mathrm{Out})$, or $(\mathrm{Out}, \mathrm{Out})$, with counts $m_f + m_e + m_o = 5$. In particular, $G_5$ has exactly $m_f$ facets in $S_{\mathrm{flag}}$, and no two of them are opposite.
+
+Now consider the $Q_3 \to Q_4$ sum in~\eqref{eq:Psi}. A $Q_3$-subcube $C \in \mathcal{T}_3(G_5)$ contributes a nonzero term $\frac{1}{40}\bar{Q}_{t(C)}^{(3)}$ only if \emph{both} $Q_4$-facets containing $C$ (namely $C \cup A(C)$ and $C \cup B(C)$) lie in $S_{\mathrm{flag}}$. Two distinct non-opposite facets of $Q_5$ intersect in a unique $Q_3$-subcube $C \in \mathcal{T}_3(G_5)$. Thus there are exactly $\binom{m_f}{2}$ potentially active $Q_3$-subcubes, one for each unordered pair $\{F_i, F_j\}$ of $S_{\mathrm{flag}}$-facets. Applying~\eqref{eq:envelope} to each pair gives
+\[
+  \frac{1}{40} \sum_{C \in \mathcal{T}_3(G_5)} \bar{Q}_{t(C)}^{(3)}\bigl(\omega(C, A(C)), \omega(C, B(C))\bigr)
+  \le \sum_{1 \le i < j \le m_f} \frac{u_F(F_i) + u_F(F_j)}{80}
+  = \frac{1}{10} \sum_{i=1}^{m_f} \frac{m_f - 1}{8} u_F(F_i),
+\]
+where the final algebraic identity is formalized in Lean~4 as \texttt{pairwise\_envelope\_reduction\_q5}. Grouping the $10$ facets of~\eqref{eq:Psi} into the $5$ opposite pairs and absorbing $\frac{m_f-1}{8}u_F(F_i)$ into each $S_{\mathrm{flag}}$-facet produces~\eqref{eq:case2-bound}.
+\end{proof}
+
+\section{Exact Zero-Epsilon \texorpdfstring{$L D L^\top$}{LDLT} Proof of \texorpdfstring{$\lambda(W_5, 3) = \frac{1}{3}$}{lambda(W5, 3) = 1/3}}
+\label{sec:w5exact}
+
+Unlike the three strict-improvement targets ($Z_2, W_3, W_4$), where integer Gram factors $Q_b = R_b^\top R_b / D_g$ with $D_g = 12{,}000^2$ suffice cleanly, proving $\lambda(W_5, 3) = \frac{1}{3}$ with \emph{zero rounding slack} requires every PSD matrix $Q_b$ to annihilate the exact flag-algebra nullspace of the entire super-twisted extremal family while remaining strictly positive definite on its orthogonal complement.
+
+\paragraph{Step 1: Exact rational nullspace of the super-twisted family.}
+We evaluate the exact rational flag distributions of $297$ deterministic and split-mask realizations of~\eqref{eq:supertwist} spanning all relative strip shifts $(c_{-1}, c_1, c_2) \in \Z_3^3$ and relative sign-flip patterns (including both pure flips and half-split mask flips across adjacent strips). Exact rational row-reduction (\texttt{rref\_nullspace\_exact}) over $\Q$ produces basis matrices $P_b$ for the orthogonal complement of the extremal span in every block:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Across all $11$ $Q_4$ blocks, the reduced dimensions are $[4, 6, 0, 2, 3, 6, 10, 13, 14, 14, 15]$ ($10$ active blocks, total reduced dimension $87$; block $(1,2, \texttt{0x0})$ has reduced dimension $0$, i.e., $Q_{(1,2,0)} \equiv 0$). Every entry of every $P_b^{(4)}$ is a tiny rational with denominator $\le 2$ and magnitude $\le 2$.
+  \item Across all $17$ active $Q_3 \to Q_4$ blocks (for $|S_{\mathrm{flag}}| = 45$, $|S_{\mathrm{enum}}| = 75$, containing all $21$ super-twisted $Q_4$-classes), the reduced dimensions are $[26, 14, 5, 9, 4, 6, 13, 4, 4,$ $8, 3, 12, 8, 11, 19, 20, 28]$ ($17$ active blocks, total reduced dimension $194$). Every entry of every $P_b^{(3)}$ is an integer in $\{-1, 0, 1\}$.
+\end{itemize}
+
+\paragraph{Step 2: Strictly interior SDP.}
+Setting $Q_b = P_b^\top \tilde{Q}_b P_b$ and fixing $\lambda = \frac{1}{3}$, we solve a cutting-plane SDP maximizing a uniform strict interior margin $t > 0$ subject to $\tilde{Q}_b \succeq t I$ for all $27$ active blocks, $\Psi(G_5) \le \frac{1}{3}$ on the $66$ super-twisted Case-1 orbits, $\Psi(G_5) \le \frac{1}{3} - t$ on all $40{,}681$ non-extremal Case-1 orbits, and Case-2 bound $\le \frac{1}{3} - t$. In two cutting-plane iterations (Clarabel), the SDP converges to a \textbf{strictly interior optimum} with
+\[
+  t^* = +3.429274 \times 10^{-3},
+\]
+leaving zero spurious zero eigenvalues across all $27$ blocks and a $0.34\%$ stability gap on every non-extremal configuration.
+
+\paragraph{Step 3: Complete-pivoting exact rational projection and $L D L^\top$ certification.}
+Rounding every symmetric entry of $\tilde{Q}_b$ to denominator $10^4$ produces an initial rational vector $x_{\mathrm{init}}$ with residual $|C x_{\mathrm{init}} - r|_\infty \le 9.17 \times 10^{-5}$ on the $66$ linear equalities $\Psi(G_5) = \frac{1}{3}$ ($G_5 \in \mathcal{E}_{66}$). Exact rational Gaussian elimination with complete pivoting over $\Q$ reveals that the $66$-equation system has \emph{exact rank $27$} (with smallest singular value $0.1359$, condition number $\approx 21.2$) and $0$ inconsistent rows. Solving for the $27$ pivot corrections yields an exact rational perturbation $\Delta x$ with $\|\Delta x\|_\infty = 2.056 \times 10^{-4} \ll t^* = 3.429 \times 10^{-3}$. Exact rational $L D L^\top$ factorization confirms that all $27/27$ reduced matrices $\tilde{Q}_b$ have strictly positive rational pivots ($\min D_4 = 0.003393$, $\min D_3 = 0.003344$). By \texttt{ldlt\_congruence\_psd}, every $Q_b = P_b^\top \tilde{Q}_b P_b$ is exact symmetric PSD. Finally, exact big-integer verification over all $40{,}747$ Case-1 representatives and all $454$ Case-2 tuples proves:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $\Psi(G_5) = \frac{1}{3}$ \textbf{identically} on all $66/66$ super-twisted Case-1 orbits;
+  \item $\Psi(G_5) \le 0.3299310969 < \frac{1}{3} - 0.00340223$ on all $40{,}681/40{,}681$ non-extremal Case-1 orbits;
+  \item Case-2 upper bound $\le 0.3300008842 < \frac{1}{3} - 0.00333244$ on all $454/454$ admissible $(V, m_f, m_e, m_o)$ tuples.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:main}(i) and Corollary~\ref{cor:stability}.
+
+\section{Self-Contained Audit Tables, Verification, and Trust Boundary}
+\label{sec:audit}
+
+All four compact certificates ($226.1\,\mathrm{KB}$ combined), both AST-audited zero-float pure-stdlib Python verifiers, and the Lean~4.31.0 formalization are archived under the MIT license at \url{https://github.com/lluiseriksson/hypercube-inducibility-q5}. Tables~\ref{tab:certs} and~\ref{tab:w5blocks} provide self-contained audit metadata.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact certificate parameters, SHA-256 digests, Case-1/Case-2 exhaustive verification counts, and exact rational finite-$n$ diagonal constants $(K_{02}, K_{12}, K_{23}, K_{34})$.}
+\label{tab:certs}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Metric & $W_5$ (exact $1/3$) & $Z_2 = \lambda(2,1)$ & $W_3 = \lambda(3,1)$ & $W_4$ \\
+\midrule
+Certificate file & \texttt{cert\_w5\_exact\_1\_3.json} & \texttt{cert\_z2\_q5.json} & \texttt{cert\_w3\_q5.json} & \texttt{cert\_w4\_q5.json} \\
+Size (bytes) & $80{,}383$ & $84{,}383$ & $34{,}145$ & $32{,}626$ \\
+SHA-256 (prefix) & \texttt{cdf088ab79bfcc29} & \texttt{5bfd1b6a913e1e05} & \texttt{5c8281f96b8aa17b} & \texttt{89f7708ff6bdfa76} \\
+PSD proof type & Exact rational $L D L^\top$ & Int.\ Gram ($12000^2$) & Int.\ Gram ($12000^2$) & Int.\ Gram ($12000^2$) \\
+$(|S_{\mathrm{flag}}|, |S_{\mathrm{enum}}|, |\mathrm{Out}|)$ & $(45, 75, 327)$ & $(52, 92, 310)$ & $(45, 85, 317)$ & $(45, 85, 317)$ \\
+Active $Q_4 / Q_3$ blocks & $10 / 17$ ($27$ total) & $11 / 15$ ($26$ total) & $11 / 16$ ($27$ total) & $11 / 17$ ($28$ total) \\
+Case-1 $\Stab(c_0)$-orbits & $40{,}747$ ($66$ ext.) & $142{,}160$ & $67{,}397$ & $76{,}292$ \\
+Case-2 multiset tuples & $454$ & $510$ & $510$ & $489$ \\
+Exact Case-1 max & $1/3$ (non-ext.\ $0.329931$) & $0.6770864767$ & $0.5846672131$ & $0.3028337467$ \\
+Exact Case-2 max & $0.3300008842$ & $0.6770711573$ & $0.5846631341$ & $0.3028383482$ \\
+Headline bound $\lambda_0$ & $1/3$ & $8463581/12500000$ & $29233361/50000000$ & $6056767/20000000$ \\
+$K_{02}$ & $182029/5000$ & $18547/10000$ & $17939/10000$ & $4969/5000$ \\
+$K_{12}$ & $171/10000$ & $1/10000$ & $1/10000$ & $1/10000$ \\
+$K_{23}$ & $97073/10000$ & $42931/5000$ & $33153/2000$ & $146069/10000$ \\
+$K_{34}$ & $2513/10000$ & $5677/5000$ & $2789/2500$ & $5337/10000$ \\
+Verifier runtime & $3.33\,\mathrm{s}$ & $3.38\,\mathrm{s}$ & $2.16\,\mathrm{s}$ & $2.22\,\mathrm{s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Block-by-block dimensions for the exact zero-epsilon $W_5 = 1/3$ certificate (\texttt{cert\_w5\_exact\_1\_3.json}). Every active reduced block passes exact rational $L D L^\top$ with all pivots $D_i > 0$.}
+\label{tab:w5blocks}
+\begin{tabular}{@{}lc>{\centering\arraybackslash}p{4.8cm}>{\centering\arraybackslash}p{4.8cm}c@{}}
+\toprule
+Block group & Active & Full wing dimensions $n_f$ & Reduced dimensions $d_b$ & Min $L D L^\top$ pivot \\
+\midrule
+$Q_4$ ($11$ specs) & $10/11$ & $[8,8,4,4,4,16,16,16,16,16,16]$ & $[4,6,0,2,3,6,10,13,14,14,15]$ & $0.003393 > 0$ \\
+$Q_3\!\to\!Q_4$ ($17$ tids) & $17/17$ & $[46,15,12,17,4,7,19,6,4,$ $10,6,12,10,11,22,20,28]$ & $[26,14,5,9,4,6,13,4,4,$ $8,3,12,8,11,19,20,28]$ & $0.003344 > 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dual Zero-Float Verification.}
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \texttt{verify/verify\_zero\_float.py} ($11.95\,\mathrm{s}$ total): passes an AST self-audit confirming zero floating-point literals, zero \texttt{float} calls, and pure Python stdlib imports; enforces explicit uniqueness of all $Q_4$ $(s,m,t)$ block keys and all $Q_3$ \texttt{tid} keys; checks exact rational $L D L^\top$ strict positive definiteness ($D_i > 0$) on all $27/27$ reduced $W_5$ blocks; reconstructs exact integer Gram matrices $R_b^\top R_b / D_g$ for $Z_2, W_3, W_4$; verifies all pairwise envelopes~\eqref{eq:envelope}, all $326{,}596$ combined Case-1 $\Stab(c_0)$-orbit representatives, and all $1{,}963$ combined Case-2 multiset tuples in exact integer/rational arithmetic.
+  \item \texttt{verify/verify\_cross\_and\_invariance.py} ($3.15\,\mathrm{s}$ total): AST-audits both verifiers; independently verifies the Burnside orbit counts on $Q_2, Q_3, Q_4$ ($6, 22, 402$); verifies the exact $(n_A, n_B)$ densities $(0, 4/9, 4/9, 0)$ of the super-twisted family~\eqref{eq:supertwist}; checks the exact $Q_6$ identity~\eqref{eq:exact-id} and all four finite-$n$ diagonal bounds on a nontrivial $Q_6$ subset for every target; verifies $20/20$ $\Aut(Q_5)$-invariance checks and $200/200$ random Case-2 configurations directly against the intermediate Case-2 upper bound~\eqref{eq:case2-bound} for each target ($800/800$ total).
+\end{enumerate}
+
+\paragraph{Lean 4.31.0 Formalization and Explicit Trust Boundary.}
+The Lean~4.31.0 library \texttt{HypercubeInducibilityQ5} ($31$ theorems across \texttt{Basic.lean} and \texttt{Certificates.lean}, audited via \texttt{CheckAxioms.\allowbreak lean} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and only the standard axioms \texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.sound}) formally proves: (a) PSDness and Cauchy--Schwarz entry bounds for both integer Gram matrices and exact rational $L D L^\top$ nullspace congruences $P^\top (L D L^\top) P$; (b) PSD preservation under stabilizer averaging; (c) the exact one-step finite-$n$ off-diagonal lower bound for any PSD matrix; (d) the opposite-pair vertex partition and pairwise $Q_3 \to Q_4$ envelope algebra on $Q_5$; (e) the exact super-twisted density polynomial $\frac{4}{3}p(1-p) \le \frac{1}{3}$ and uniqueness of $p = \frac{1}{2}$; and (f) monotonicity of $\mathcal{E}(n)$, all four headline rational comparisons, gap-closure percentages, and sharp finite-$n$ crossover thresholds.
+
+\emph{Explicit trust boundary:} The heavy finite computations---evaluating the $27$ exact rational $L D L^\top$ factorizations, the $326{,}596$ Case-1 orbit inequalities, the $1{,}963$ Case-2 multiset inequalities, and the exact $Q_4$ incidence tables---are certified outside the Lean kernel by the two AST-audited zero-float pure-stdlib Python verifiers ($15.1\,\mathrm{s}$ total).
+
+\section{Open Problems}
+\label{sec:open}
+
+With $\lambda(W_5, 3) = \frac{1}{3}$ now resolved, exactly \textbf{three} $Q_2/Q_3$ hypercube inducibility constants remain open: $Z_2 = \lambda(2,1)$, $W_3 = \lambda(3,1)$, and $W_4$. We leave three concrete problems for future work:
+
+\begin{problem}[Resolving $\lambda(2,1) = \frac{2}{3}$]
+Our full-$Q_5$ certificate closes $45.30\%$ of the gap from $24/35$ to $2/3$, reaching $\lambda(2,1) \le 0.67708648$. Does the $Q_6$-level flag-algebra relaxation reach $2/3$ exactly, or does $\lambda(2,1)$ require a non-flag stability or entropy argument?
+\end{problem}
+
+\begin{problem}[Global Edit-Distance Stability for $W_5$]
+Corollary~\ref{cor:stability} proves that every asymptotically extremal $W_5$ sequence has $o(1)$ density of $5$-subcubes outside the $66$ super-twisted Case-1 orbits. Can this local $Q_5$ stability be upgraded to a global structural stability theorem showing that every extremal sequence is $o(2^n)$-close in Hamming edit distance to some member of the super-twisted family~\eqref{eq:supertwist}?
+\end{problem}
+
+\begin{problem}[Full-$Q_5$ Bounds for Open $d=4$ Hypercube Statistics]
+Alon, Axenovich, and Goldwasser~\cite{AlonAxenovichGoldwasser2024} and Bodn\'ar--Pikhurko~\cite{BodnarPikhurko2025} leave open the $d=4$ hypercube statistics constants $\lambda(4, s)$ for $s \in \{1, 3, 5, 6, 7\}$. Extending our vertex-count-coupled two-tier Case-2 reduction to $Q_4$-objectives on $Q_5$ directly attacks all five constants.
+\end{problem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -55,11 +55,11 @@ theorem finiteNError_antitone {K02 K12 K23 K34 : ℚ}
         (4 * (n0 : ℚ) - 6) * (((n : ℚ) - 2) * ((n : ℚ) - 3))
           - (4 * (n : ℚ) - 6) * (((n0 : ℚ) - 2) * ((n0 : ℚ) - 3))
           = ((n : ℚ) - (n0 : ℚ)) *
-            (4 * ((n : ℚ) - 3) * ((n0 : ℚ) - 3) + 6 * ((n : ℚ) - 3) + 6 * ((n0 : ℚ) - 3) + 12) := by
+            (4 * ((n : ℚ) - 3) * ((n0 : ℚ) - 3) + 6 * ((n : ℚ) - 3) + 6 * ((n0 : ℚ) - 3) + 6) := by
       ring
     have hpos_fac :
         0 ≤ ((n : ℚ) - (n0 : ℚ)) *
-            (4 * ((n : ℚ) - 3) * ((n0 : ℚ) - 3) + 6 * ((n : ℚ) - 3) + 6 * ((n0 : ℚ) - 3) + 12) := by
+            (4 * ((n : ℚ) - 3) * ((n0 : ℚ) - 3) + 6 * ((n : ℚ) - 3) + 6 * ((n0 : ℚ) - 3) + 6) := by
       apply mul_nonneg (by linarith)
       nlinarith
     linarith
@@ -101,7 +101,7 @@ theorem w3_beats_milestones :
   unfold boundW3; norm_num
 
 theorem w3_gap_closed_gt_23pct :
-    (2306 / 10000 : ℚ) < ((61004261 / 100000000 : ℚ) - boundW3) / ((61004261 / 100000000 : ℚ) - 1 / 2) := by
+    (2305 / 10000 : ℚ) < ((61004261 / 100000000 : ℚ) - boundW3) / ((61004261 / 100000000 : ℚ) - 1 / 2) := by
   unfold boundW3; norm_num
 
 theorem w4_beats_milestones :
