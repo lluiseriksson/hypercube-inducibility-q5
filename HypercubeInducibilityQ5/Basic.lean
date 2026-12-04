@@ -125,7 +125,6 @@ theorem ldlt_congruence_psd {d nf : ℕ} (P : Fin d → Fin nf → ℚ) (L : Fin
               rw [sq, sum_mul, mul_sum]
               apply sum_congr rfl; intro i _
               rw [mul_sum, mul_sum]
-              apply sum_congr rfl; intro j _; ring
   rw [hrew]
   exact sum_nonneg fun k _ => mul_nonneg (hD k) (sq_nonneg _)
 
